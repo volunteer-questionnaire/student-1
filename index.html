@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Match Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f0f8ff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .question p {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .options label {
+            font-size: 15px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        .options label:hover {
+            background: #e9ecef;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        #result {
+            display: none;
+            margin-top: 30px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .section h2 {
+            color: #27ae60;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .suggestion {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Volunteer Match Quiz</h1>
+        <form id="quizForm">
+            <!-- Question 1 -->
+            <div class="question">
+                <p>1. Are you more shy or outgoing?</p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="shy" required> Shy</label>
+                    <label><input type="radio" name="q1" value="outgoing"> Outgoing</label>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question">
+                <p>2. Do you like sports or reading/learning new things?</p>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="sporty" required> Sporty (I like sports and moving around)</label>
+                    <label><input type="radio" name="q2" value="knowledgeable"> Knowledgeable (I like reading and learning)</label>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question">
+                <p>3. Are you a good listener or a good speaker?</p>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="listener" required> Listener (I like to listen to others)</label>
+                    <label><input type="radio" name="q3" value="speaker"> Speaker (I like to talk and explain)</label>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question">
+                <p>4. Do you prefer indoor activities or outdoor activities?</p>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="indoor" required> Indoor (I like being inside buildings)</label>
+                    <label><input type="radio" name="q4" value="outdoor"> Outdoor (I like being outside)</label>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question">
+                <p>5. Do you usually make a plan before doing something new?</p>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="plan" required> Yes, I always make a plan</label>
+                    <label><input type="radio" name="q5" value="no-plan"> No, I like to go with the flow</label>
+                </div>
+            </div>
+
+            <!-- Question 6 改为多选题 + 中文注释 -->
+            <div class="question">
+                <p>6. Which languages can you speak? (You can choose more than one)</p>
+                <div class="options">
+                    <label><input type="checkbox" name="q6" value="mandarin"> Mandarin Chinese (普通话)</label>
+                    <label><input type="checkbox" name="q6" value="minnan"> Minnan dialect (闽南语)</label>
+                    <label><input type="checkbox" name="q6" value="english"> English</label>
+                    <label><input type="checkbox" name="q6" value="other"> Other language</label>
+                </div>
+            </div>
+
+            <button type="submit">See My Volunteer Matches!</button>
+        </form>
+
+        <!-- Result Page -->
+        <div id="result">
+            <div class="section" id="personality">
+                <h2>Your Personality & Skills</h2>
+                <p id="personalityText"></p>
+            </div>
+            <div class="section" id="suggestions">
+                <h2>Volunteer Suggestions For You</h2>
+                <div class="suggestion" id="suggestion1"></div>
+                <div class="suggestion" id="suggestion2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 获取单选题答案
+            const q1 = document.querySelector('input[name="q1"]:checked').value;
+            const q2 = document.querySelector('input[name="q2"]:checked').value;
+            const q3 = document.querySelector('input[name="q3"]:checked').value;
+            const q4 = document.querySelector('input[name="q4"]:checked').value;
+            const q5 = document.querySelector('input[name="q5"]:checked').value;
+
+            // 获取多选题选中项
+            const langChecks = document.querySelectorAll('input[name="q6"]:checked');
+            const hasEnglish = Array.from(langChecks).some(item => item.value === 'english');
+            const hasOther = Array.from(langChecks).some(item => item.value === 'other');
+
+            // 性格评价
+            let personality = "";
+            if (q1 === "outgoing" && q3 === "speaker") {
+                personality += "You are a friendly and talkative person. You like meeting new people and sharing information. ";
+            } else if (q1 === "shy" && q3 === "listener") {
+                personality += "You are a quiet and careful person. You are good at listening to others and offering help. ";
+            } else if (q1 === "outgoing" && q3 === "listener") {
+                personality += "You are outgoing but also patient. You enjoy being with people and listening to their stories. ";
+            } else {
+                personality += "You are a calm person who is comfortable in many situations. You can listen well and speak when needed. ";
+            }
+
+            if (q2 === "sporty" && q4 === "outdoor") {
+                personality += "You love moving your body and being outside. You have energy for active work. ";
+            } else if (q2 === "knowledgeable" && q4 === "indoor") {
+                personality += "You like learning facts and staying in quiet indoor places. You are good at organizing information. ";
+            }
+
+            if (hasEnglish || hasOther) {
+                personality += "Your language skills are a great advantage for working with international visitors. ";
+            }
+
+            // 志愿活动文案
+            const activities = {
+                sports: "① Volunteer at the sports center for the Minnan Super home game. You will help with crowd control, guide visitors, and support the game.",
+                museum: "① Work as a guide at the Overseas Chinese Museum. You will learn about history and share stories with visitors in the exhibition hall.",
+                beach: "① Join the beach cleanup at Baicheng Beach. You will pick up trash and organize shared bikes to keep the beach clean and tidy.",
+                nursing: "① Volunteer at the nursing home under Xiamen Social Welfare Center. You will talk with the elderly, listen to their stories, and keep them company.",
+                school: "① Be a receptionist for foreign students at Overseas Chinese High School. You will welcome them, help them settle in, and practice English together."
+            };
+
+            let suggestions = [];
+            // 匹配推荐逻辑
+            if (q4 === "outdoor" && q2 === "sporty") {
+                suggestions.push(activities.beach.replace("① ",""));
+                suggestions.push(activities.sports.replace("① ",""));
+            } else if (q4 === "indoor" && q2 === "knowledgeable") {
+                suggestions.push(activities.museum.replace("① ",""));
+                suggestions.push(activities.nursing.replace("① ",""));
+            } else if (q1 === "outgoing" && hasEnglish) {
+                suggestions.push(activities.school.replace("① ",""));
+                suggestions.push(activities.sports.replace("① ",""));
+            } else if (q1 === "shy" && q3 === "listener") {
+                suggestions.push(activities.nursing.replace("① ",""));
+                suggestions.push(activities.museum.replace("① ",""));
+            } else {
+                suggestions.push(activities.sports.replace("① ",""));
+                suggestions.push(activities.beach.replace("① ",""));
+            }
+
+            // 展示结果
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('personalityText').innerText = personality;
+            document.getElementById('suggestion1').innerText = "① " + suggestions[0];
+            document.getElementById('suggestion2').innerText = "② " + suggestions[1];
+        });
+    </script>
+</body>
+</html>
